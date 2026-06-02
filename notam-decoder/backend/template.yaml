@@ -1,0 +1,103 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: NOTAM Decoder – Lambda + API Gateway + DynamoDB
+
+Parameters:
+  OpenRouterApiKey:
+    Type: String
+    NoEcho: true
+  AllowedOrigin:
+    Type: String
+    Default: "http://localhost:5173"
+
+Globals:
+  Function:
+    Timeout: 29
+    MemorySize: 512
+    Environment:
+      Variables:
+        OPENROUTER_API_KEY: !Ref OpenRouterApiKey
+        OPENROUTER_MODEL: "meta-llama/llama-3.3-70b-instruct:free"
+        DYNAMODB_TABLE: !Ref NotamCacheTable
+        AWS_REGION: !Ref AWS::Region
+        ALLOWED_ORIGIN: !Ref AllowedOrigin
+
+Resources:
+
+  # ── Lambda ─────────────────────────────────────────────────────────────────
+  NotamDecoderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageUri: !Sub "${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/notam-decoder:latest"
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Events:
+        ApiEvent:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref NotamDecoderApi
+            Path: /{proxy+}
+            Method: ANY
+
+  # ── API Gateway (HTTP API) ──────────────────────────────────────────────────
+  NotamDecoderApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: prod
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  # ── DynamoDB ────────────────────────────────────────────────────────────────
+  NotamCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: NotamCache
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: share_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: share_id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  # ── IAM Role ────────────────────────────────────────────────────────────────
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DynamoDBCacheAccess
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                Resource: !GetAtt NotamCacheTable.Arn
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${NotamDecoderApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+  FunctionArn:
+    Description: Lambda function ARN
+    Value: !GetAtt NotamDecoderFunction.Arn

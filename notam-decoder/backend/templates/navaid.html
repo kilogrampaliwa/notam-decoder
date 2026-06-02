@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="notam-summary">
+  <h2 class="notam-type">Navaid</h2>
+
+  {% if affected_area %}
+  <div class="notam-field">
+    <span class="label">Affected area</span>
+    <span class="value">{{ affected_area }}</span>
+  </div>
+  {% endif %}
+
+  {% if summary %}
+  <div class="notam-field">
+    <span class="label">Summary</span>
+    <span class="value">{{ summary }}</span>
+  </div>
+  {% endif %}
+
+  {% if recommendation %}
+  <div class="notam-field notam-recommendation">
+    <span class="label">Recommendation</span>
+    <span class="value">{{ recommendation }}</span>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

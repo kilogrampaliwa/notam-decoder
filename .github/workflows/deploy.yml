@@ -1,0 +1,86 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - uses: actions/checkout@v4
+
+      # ── 2. Python setup ──────────────────────────────────────────────────────
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r backend/requirements.txt
+
+      # ── 3. Lint ──────────────────────────────────────────────────────────────
+      - name: Lint
+        run: ruff check backend/
+
+      # ── 4. Type check ────────────────────────────────────────────────────────
+      - name: Type check
+        run: mypy backend/app/ --ignore-missing-imports --strict
+
+      # ── 5. Security scan ─────────────────────────────────────────────────────
+      - name: Security scan
+        run: |
+          bandit -r backend/app/ -ll
+          pip-audit -r backend/requirements.txt
+
+      # ── 6. Tests ─────────────────────────────────────────────────────────────
+      - name: Tests
+        run: |
+          cd backend
+          pytest --cov=app --cov-fail-under=90 --cov-report=term-missing
+
+      # ── 7. Build Docker (Lambda stage) ───────────────────────────────────────
+      - name: Build Lambda image
+        run: docker build --target lambda -t notam-decoder:lambda backend/
+
+      # ── 8. Push to ECR ───────────────────────────────────────────────────────
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id:     ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region:            ${{ secrets.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Push to ECR
+        run: |
+          docker tag notam-decoder:lambda ${{ secrets.ECR_REPOSITORY }}:latest
+          docker push ${{ secrets.ECR_REPOSITORY }}:latest
+
+      # ── 9. SAM deploy (backend) ──────────────────────────────────────────────
+      - uses: aws-actions/setup-sam@v2
+
+      - name: SAM deploy
+        run: |
+          cd backend
+          sam deploy \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              OpenRouterApiKey=${{ secrets.OPENROUTER_API_KEY }} \
+              AllowedOrigin=${{ secrets.ALLOWED_ORIGIN }}
+
+      # ── 10. Frontend build + S3 sync ─────────────────────────────────────────
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Deploy frontend
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          aws s3 sync dist/ s3://${{ secrets.S3_BUCKET }} --delete
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ secrets.CF_DIST_ID }} \
+            --paths "/*"

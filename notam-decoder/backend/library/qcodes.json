@@ -1,0 +1,177 @@
+{
+  "QMRLC": {
+    "subject":      "Runway",
+    "condition":    "Closed",
+    "severity":     "high",
+    "template_key": "runway_closed",
+    "description":  "Runway closed"
+  },
+  "QMRXX": {
+    "subject":      "Runway",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "runway_closed",
+    "description":  "Runway unserviceable"
+  },
+  "QMXLC": {
+    "subject":      "Taxiway",
+    "condition":    "Closed",
+    "severity":     "high",
+    "template_key": "runway_closed",
+    "description":  "Taxiway closed"
+  },
+  "QMTLC": {
+    "subject":      "Stopway/Clearway",
+    "condition":    "Closed",
+    "severity":     "high",
+    "template_key": "runway_closed",
+    "description":  "Stopway/clearway closed"
+  },
+  "QMRCH": {
+    "subject":      "Runway",
+    "condition":    "Changed",
+    "severity":     "medium",
+    "template_key": "generic",
+    "description":  "Runway change"
+  },
+  "QILXX": {
+    "subject":      "ILS",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "ils_unserviceable",
+    "description":  "ILS unserviceable"
+  },
+  "QICAS": {
+    "subject":      "ILS CAT II/III",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "ils_unserviceable",
+    "description":  "ILS CAT II/III unserviceable"
+  },
+  "QILAS": {
+    "subject":      "ILS",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "ils_unserviceable",
+    "description":  "ILS unserviceable"
+  },
+  "QINAS": {
+    "subject":      "RNAV/GNSS Approach",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "ils_unserviceable",
+    "description":  "RNAV/GNSS approach unserviceable"
+  },
+  "QNMAS": {
+    "subject":      "NDB",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "navaid_outage",
+    "description":  "NDB unserviceable"
+  },
+  "QNDAS": {
+    "subject":      "DME",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "navaid_outage",
+    "description":  "DME unserviceable"
+  },
+  "QNVAS": {
+    "subject":      "VOR",
+    "condition":    "Unserviceable",
+    "severity":     "high",
+    "template_key": "navaid_outage",
+    "description":  "VOR unserviceable"
+  },
+  "QNVCH": {
+    "subject":      "VOR",
+    "condition":    "Changed",
+    "severity":     "medium",
+    "template_key": "navaid_change",
+    "description":  "VOR frequency change"
+  },
+  "QSAZZ": {
+    "subject":      "Airspace",
+    "condition":    "Closed",
+    "severity":     "high",
+    "template_key": "airspace_restriction",
+    "description":  "Airspace closed"
+  },
+  "QSAXX": {
+    "subject":      "Airspace",
+    "condition":    "Restricted",
+    "severity":     "high",
+    "template_key": "airspace_restriction",
+    "description":  "Airspace restricted"
+  },
+  "QSASP": {
+    "subject":      "Airspace",
+    "condition":    "Suspended",
+    "severity":     "high",
+    "template_key": "airspace_restriction",
+    "description":  "Airspace suspended"
+  },
+  "QFAXX": {
+    "subject":      "Aerodrome Lighting",
+    "condition":    "Unserviceable",
+    "severity":     "medium",
+    "template_key": "lighting_outage",
+    "description":  "Aerodrome lighting unserviceable"
+  },
+  "QFLXX": {
+    "subject":      "Runway Lighting",
+    "condition":    "Unserviceable",
+    "severity":     "medium",
+    "template_key": "lighting_outage",
+    "description":  "Runway lighting unserviceable"
+  },
+  "QFTXX": {
+    "subject":      "Threshold Lighting",
+    "condition":    "Unserviceable",
+    "severity":     "medium",
+    "template_key": "lighting_outage",
+    "description":  "Threshold lighting unserviceable"
+  },
+  "QSCXX": {
+    "subject":      "ATC Frequency",
+    "condition":    "Changed",
+    "severity":     "medium",
+    "template_key": "freq_change",
+    "description":  "ATC frequency change"
+  },
+  "QSPXX": {
+    "subject":      "Procedure",
+    "condition":    "Changed",
+    "severity":     "medium",
+    "template_key": "generic",
+    "description":  "Procedure change"
+  },
+  "QFAHX": {
+    "subject":      "Bird Activity",
+    "condition":    "Hazard",
+    "severity":     "low",
+    "template_key": "bird_activity",
+    "description":  "Bird activity"
+  },
+  "QWHLW": {
+    "subject":      "Wildlife",
+    "condition":    "Hazard",
+    "severity":     "low",
+    "template_key": "bird_activity",
+    "description":  "Wildlife hazard"
+  },
+  "QOBXX": {
+    "subject":      "Obstacle",
+    "condition":    "Present",
+    "severity":     "low",
+    "template_key": "obstacle",
+    "description":  "Obstacle"
+  },
+  "QOWXX": {
+    "subject":      "Obstacle",
+    "condition":    "Warning",
+    "severity":     "low",
+    "template_key": "obstacle",
+    "description":  "Obstacle warning"
+  }
+}
