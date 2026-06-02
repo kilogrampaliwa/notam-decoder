@@ -45,8 +45,8 @@ def html_template_for(qcode: str) -> str:
 
 _RESPONSE_LIBRARY: dict[str, dict[str, str | None]] = {
     "runway_closed": {
-        "summary":        "{{ runway }} is closed{{ ' due to ' + reason if reason else '' }}.",
-        "affected_area":  "{{ runway }}",
+        "summary":        "{{ runway or 'Runway' }} is closed{{ ' due to ' + reason if reason else '' }}.",
+        "affected_area":  "{{ runway or location or 'Aerodrome' }}",
         "recommendation": "{% if alternate_runway %}Use {{ alternate_runway }} for operations.{% else %}Expect single-runway operations. Confirm with ATC.{% endif %}",
     },
     "ils_unserviceable": {

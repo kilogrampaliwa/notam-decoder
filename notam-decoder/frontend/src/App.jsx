@@ -32,7 +32,7 @@ function Footer() {
   return (
     <footer className="border-t border-slate-200 mt-12 py-6 px-4">
       <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
-        <span>Built by <span className="font-medium text-slate-700">koligrampaliwa</span></span>
+        <span>Built by <span className="font-medium text-slate-700">kilogrampaliwa</span></span>
         <div className="flex items-center gap-4">
           <a href="https://github.com/kilogrampaliwa" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 hover:text-slate-900 transition-colors">
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
