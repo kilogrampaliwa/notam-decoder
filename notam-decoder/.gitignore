@@ -25,6 +25,10 @@ frontend/.vite/
 samconfig.toml
 packaged.yaml
 
+# AWS task definitions (contain secrets)
+task-def-new.json
+task-def-raw.json
+
 # Docker
 *.log
 

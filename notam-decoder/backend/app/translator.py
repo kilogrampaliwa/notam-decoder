@@ -49,7 +49,7 @@ async def _call_llm(to_translate: dict[str, str], language_name: str) -> str:
     if not api_key:
         raise RuntimeError("OPENROUTER_API_KEY not set")
 
-    model = os.environ.get("OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free")
+    model = os.environ.get("OPENROUTER_TRANSLATION_MODEL", "google/gemini-2.0-flash-exp:free")
     payload = {
         "model": model,
         "messages": [
@@ -102,14 +102,18 @@ async def translate_fields(
     if not to_translate:
         return parsed, False
 
-    for attempt in range(1, 3):   # max 2 attempts; 1 retry on JSON-parse failure only
+    for attempt in range(1, 4):   # max 3 attempts; retry on 429 and JSON-parse failure
         try:
             raw = await _call_llm(to_translate, language_name)
         except Exception as exc:
-            # Network / timeout / HTTP errors — no retry; fall back to English
+            is_rate_limit = "429" in str(exc)
             logger.warning(
                 "Translation network error (lang=%s attempt=%d): %s", language, attempt, exc
             )
+            if is_rate_limit and attempt < 3:
+                import asyncio as _asyncio
+                await _asyncio.sleep(2 ** attempt)  # 2s, 4s backoff
+                continue
             return parsed, True
 
         try:

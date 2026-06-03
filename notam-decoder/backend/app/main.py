@@ -42,10 +42,21 @@ app = FastAPI(title="NOTAM Decoder API", version="0.2.0")
 
 app.add_middleware(RequestIdMiddleware)
 
-_allowed_origin = os.environ.get("ALLOWED_ORIGIN", "http://localhost:5173")
+
+@app.get("/")
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
+_allowed_origins = [
+    o.strip()
+    for o in os.environ.get("ALLOWED_ORIGIN", "http://localhost:5173").split(",")
+    if o.strip()
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[_allowed_origin],
+    allow_origins=_allowed_origins,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
     expose_headers=["X-Translation-Failed", "X-Request-Id"],
@@ -91,11 +102,6 @@ def _build_response_payload(
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
-
-@app.get("/health")
-async def health() -> dict:
-    return {"status": "ok"}
-
 
 @app.post(
     "/translate",
@@ -160,6 +166,7 @@ async def translate(req: NotamRequest, request: Request, response: Response) -> 
         parsed = await fill_gaps(parsed, notam_text, req.language)
 
     # 7. Translation — only when language != "en"; non-fatal on failure
+    translation_failed = False
     if req.language != "en":
         parsed, translation_failed = await translate_fields(parsed, req.language)
         if translation_failed:
@@ -172,10 +179,11 @@ async def translate(req: NotamRequest, request: Request, response: Response) -> 
     if sample_data:
         logger.warning("sample_data share_id=%s", share_id)
 
-    # 10. Build + cache response
+    # 10. Build + cache response — skip cache when translation failed to avoid caching English fallback
     payload = _build_response_payload(parsed, notam_text, share_id, cached=False)
-    cache_payload = {k: v for k, v in payload.items() if k != "cached"}
-    await cache_set(share_id, cache_payload)
+    if not translation_failed:
+        cache_payload = {k: v for k, v in payload.items() if k != "cached"}
+        await cache_set(share_id, cache_payload)
 
     logger.info(
         "share_id=%s parse_method=%s language=%s cached=false status=200 dur=%.3fs",

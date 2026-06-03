@@ -26,6 +26,10 @@ dist/
 .aws-sam/
 samconfig.toml
 
+# AWS task definitions (contain secrets)
+task-def-new.json
+task-def-raw.json
+
 # Docker
 *.tar
 
